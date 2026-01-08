@@ -1,0 +1,43 @@
+# Build directories
+build/
+build-*
+out/
+
+# IDE directories and files
+.vscode/
+.idea/
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+*.suo
+*.user
+
+# Generated files
+*.generated.*
+*.o
+*.a
+*.so
+*.dll
+*.exe
+*.pdb
+*.dSYM/
+
+# Dependency directories
+xsimd/
+
+# Temporary files
+*.tmp
+*.temp
+*.log
+
+# Package manager files
+*.pkg
+*.deb
+*.rpm
+
+# License files (except the main one)
+!LICENSE
+
+# Documentation files (auto-generated)
+docs/build/

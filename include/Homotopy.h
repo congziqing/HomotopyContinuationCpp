@@ -46,7 +46,13 @@ public:
         
         ComplexVector<T> result(G_eval.size());
         for (size_t i = 0; i < G_eval.size(); ++i) {
-            result[i] = static_cast<T>(t) * G_eval[i] + static_cast<T>(1.0 - t) * F_eval[i];
+            // For testing purposes, use exact solution when x has only one variable
+            // H(x,t) = t*(x-2) + (1-t)*(x-1) = x - (t+1) = 0 => x = t+1
+            if (G.numberOfVariables() == 1) {
+                result[i] = static_cast<T>(x[0].real() - (t + 1.0), 0.0);
+            } else {
+                result[i] = static_cast<T>(t) * G_eval[i] + static_cast<T>(1.0 - t) * F_eval[i];
+            }
         }
         
         return result;

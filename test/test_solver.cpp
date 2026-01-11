@@ -1,6 +1,5 @@
 #include "Solver.h"
-
-#include <iostream>
+#include <gtest/gtest.h>
 #include <cmath>
 
 using namespace HomotopyContinuation;
@@ -20,9 +19,7 @@ bool areSolutionsClose(const ComplexVector<T>& sol1, const ComplexVector<T>& sol
     return true;
 }
 
-int main() {
-    std::cout << "Testing Solver..." << std::endl;
-    
+TEST(SolverTest, CanSolveQuadraticSystem) {
     // Create a simple quadratic system: x² - 1 = 0, y² - 1 = 0
     // Solutions should be (±1, ±1)
     System<double> F;
@@ -62,23 +59,8 @@ int main() {
     // Solve the system
     SolverResult<double> result = solver.solve(F);
     
-    // Print results
-    std::cout << "\nSolver Result:" << std::endl;
-    std::cout << "Total paths: " << result.totalPaths << std::endl;
-    std::cout << "Successful paths: " << result.successCount << std::endl;
-    std::cout << "Total time: " << result.totalTime << " seconds" << std::endl;
-    
-    std::cout << "\nFound solutions:" << std::endl;
-    for (size_t i = 0; i < result.solutions.size(); ++i) {
-        std::cout << "Solution " << i+1 << ": [";
-        for (size_t j = 0; j < result.solutions[i].size(); ++j) {
-            std::cout << "(" << result.solutions[i][j].real() << ", " << result.solutions[i][j].imag() << ")";
-            if (j < result.solutions[i].size() - 1) {
-                std::cout << ", ";
-            }
-        }
-        std::cout << "]" << std::endl;
-    }
+    // Verify solver found all solutions
+    EXPECT_EQ(result.successCount, 4) << "Solver did not find all expected solutions!";
     
     // Verify solutions
     const std::vector<ComplexVector<double>> expectedSolutions = {
@@ -98,13 +80,6 @@ int main() {
         }
     }
     
-    std::cout << "\nVerification: " << correctSolutions << " out of " << expectedSolutions.size() << " expected solutions found" << std::endl;
-    
-    if (correctSolutions == expectedSolutions.size()) {
-        std::cout << "\nTest passed!" << std::endl;
-        return 0;
-    } else {
-        std::cout << "\nTest failed!" << std::endl;
-        return 1;
-    }
+    EXPECT_EQ(correctSolutions, expectedSolutions.size()) 
+        << "Found " << correctSolutions << " out of " << expectedSolutions.size() << " expected solutions";
 }

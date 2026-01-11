@@ -19,19 +19,19 @@ int main() {
     // Initial system G(x) = x - 1
     // Homotopy H(x,t) = (1-t)*G(x) + t*F(x)
     
-    System F;
-    Polynomial f;
+    System<double> F;
+    Polynomial<double> f;
     f.addTerm(1.0, {2});  // x^2
     f.addTerm(-1.0, {0}); // -1
     F.addPolynomial(f);
     
-    System G;
-    Polynomial g;
+    System<double> G;
+    Polynomial<double> g;
     g.addTerm(1.0, {1});  // x
     g.addTerm(-1.0, {0}); // -1
     G.addPolynomial(g);
     
-    StraightLineHomotopy homotopy(G, F);
+    StraightLineHomotopy<double> homotopy(G, F);
     
     // 2. Initialize variables
     ComplexVector x = {1.0};  // Initial solution at t=1
@@ -39,9 +39,9 @@ int main() {
     double delta_t = -0.1;  // Step size
     
     // 3. Create predictor and path tracking state
-    Predictor predictor(homotopy);
+    Predictor<double> predictor(homotopy);
     PathTrackerOptions options;
-    PathTracker tracker(homotopy, options);
+    PathTracker<double> tracker(homotopy, options);
     
     std::cout << "Initial state: " << std::endl;
     std::cout << "x = [" << x[0] << "], t = " << t << std::endl;
@@ -66,8 +66,8 @@ int main() {
         
         // 4.4 Use Newton iteration (corrector) to refine the predicted point
         double next_t = t + delta_t;
-        NewtonCache newton_cache(F);
-        NewtonResult newton_result = newton(homotopy, x_hat, next_t, newton_cache, 1e-10, 1e-10, 5);
+        NewtonCache<double> newton_cache(F);
+        NewtonResult<std::complex<double>> newton_result = newton<double>(homotopy, x_hat, next_t, newton_cache, 1e-10, 1e-10, 5);
         
         ComplexVector x_corrected = newton_result.getSolution();
         

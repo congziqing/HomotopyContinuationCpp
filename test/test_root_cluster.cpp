@@ -1,8 +1,7 @@
 #define _USE_MATH_DEFINES
 #include "Solver.h"
 #include "PathTracker.h"
-
-#include <iostream>
+#include <gtest/gtest.h>
 #include <cmath>
 #include <complex>
 
@@ -22,9 +21,7 @@ bool areSolutionsClose(const ComplexVectorDouble& sol1, const ComplexVectorDoubl
     return true;
 }
 
-int main() {
-    std::cout << "Testing Root Cluster Case..." << std::endl;
-    
+TEST(RootClusterTest, CanDistinguishRootCluster) {
     // Create the system: (x-1)^3 - 1e-9 = 0, y - x = 0
     System<double> F;
     size_t n = 2;
@@ -87,54 +84,10 @@ int main() {
     options.pathTrackerOptions.parameters = DEFAULT_TRACKER_PARAMETERS;
     
     // Create solver
-    std::cout << "Creating solver..." << std::endl;
     Solver<double> solver(options);
-    std::cout << "Solver created successfully." << std::endl;
-    
-    // Test initial system generation
-    std::cout << "Testing initial system generation..." << std::endl;
-    System<double> G = solver.createTotalDegreeInitialSystem(F);
-    std::cout << "Initial system created successfully." << std::endl;
-    
-    // Test initial solutions generation
-    std::cout << "Testing initial solutions generation..." << std::endl;
-    std::vector<ComplexVectorDouble> initialSolutions = solver.generateInitialSolutions(G);
-    std::cout << "Generated " << initialSolutions.size() << " initial solutions." << std::endl;
     
     // Solve the system with automatic initial system generation
-    std::cout << "Calling solver.solve(F)..." << std::endl;
-        SolverResult<double> result = solver.solve(F);
-        
-        // Print results
-        std::cout << "\nSolver Result:" << std::endl;
-        std::cout << "Total paths: " << result.totalPaths << std::endl;
-        std::cout << "Successful paths: " << result.successCount << std::endl;
-        std::cout << "Total time: " << result.totalTime << " seconds" << std::endl;
-        
-        // Print path results with details
-        std::cout << "\nPath Results:" << std::endl;
-        for (size_t i = 0; i < result.pathResults.size(); ++i) {
-            const auto& pathResult = result.pathResults[i];
-            std::cout << "Path " << i+1 << ":" << std::endl;
-            std::cout << "  Return code: " << static_cast<int>(pathResult.return_code) << std::endl;
-            std::cout << "  Current t: " << pathResult.t << std::endl;
-            std::cout << "  Accuracy: " << pathResult.accuracy << std::endl;
-            std::cout << "  Steps: " << pathResult.steps << std::endl;
-            std::cout << "  Is real: " << (pathResult.is_real ? "true" : "false") << std::endl;
-            std::cout << "  Is singular: " << (pathResult.is_singular ? "true" : "false") << std::endl;
-        }
-        
-        std::cout << "\nFound solutions:" << std::endl;
-        for (size_t i = 0; i < result.solutions.size(); ++i) {
-            std::cout << "Solution " << i+1 << ": [";
-            for (size_t j = 0; j < result.solutions[i].size(); ++j) {
-                std::cout << "(" << result.solutions[i][j].real() << ", " << result.solutions[i][j].imag() << ")";
-                if (j < result.solutions[i].size() - 1) {
-                    std::cout << ", ";
-                }
-            }
-            std::cout << "]" << std::endl;
-        }
+    SolverResult<double> result = solver.solve(F);
     
     // Expected roots: x1=1.001, x2=1+0.001*e^(i2π/3), x3=1+0.001*e^(i4π/3)
     const double epsilon = 1e-9;
@@ -161,13 +114,6 @@ int main() {
         }
     }
     
-    std::cout << "\nVerification: " << correctSolutions << " out of " << expectedSolutions.size() << " expected solutions found" << std::endl;
-    
-    if (correctSolutions == expectedSolutions.size()) {
-        std::cout << "\nTest passed! The library correctly distinguishes the root cluster." << std::endl;
-        return 0;
-    } else {
-        std::cout << "\nTest failed! The library failed to distinguish all roots in the cluster." << std::endl;
-        return 1;
-    }
+    EXPECT_EQ(correctSolutions, expectedSolutions.size()) 
+        << "Found " << correctSolutions << " out of " << expectedSolutions.size() << " expected solutions";
 }

@@ -1,6 +1,5 @@
 #include "Solver.h"
-
-#include <iostream>
+#include <gtest/gtest.h>
 #include <cmath>
 #include <chrono>
 
@@ -21,9 +20,7 @@ bool areSolutionsClose(const ComplexVector<T>& sol1, const ComplexVector<T>& sol
     return true;
 }
 
-int main() {
-    std::cout << "Testing Level 3 with LONG DOUBLE precision: Mignotte-like Cluster (Weierstrass Singularity)..." << std::endl;
-    
+TEST(Level3LDTest, CanSolveMignotteLikeClusterWithLongDouble) {
     // Create the system: x^10 - (10x - 1)^2 = 0, y - x = 0
     System<long double> F;
     size_t n = 2;
@@ -86,20 +83,9 @@ int main() {
     Solver<long double> solver(options);
     
     // Solve the system
-    std::cout << "Solving the system..." << std::endl;
-    auto start_time = std::chrono::high_resolution_clock::now();
     SolverResult<long double> result = solver.solve(F);
-    auto end_time = std::chrono::high_resolution_clock::now();
-    auto duration = std::chrono::duration_cast<std::chrono::seconds>(end_time - start_time);
-    std::cout << "Solving completed in " << duration.count() << " seconds." << std::endl;
     
-    // Print results
-    std::cout << "\nSolver Result:" << std::endl;
-    std::cout << "Total paths: " << result.totalPaths << std::endl;
-    std::cout << "Successful paths: " << result.successCount << std::endl;
-    std::cout << "Total time: " << result.totalTime << " seconds" << std::endl;
-    
-    std::cout << "\nFound solutions:" << std::endl;
+    // Count valid roots (converged and residual < 1e-10)
     int validRoots = 0;
     for (size_t i = 0; i < result.solutions.size(); ++i) {
         const auto& sol = result.solutions[i];
@@ -113,30 +99,13 @@ int main() {
         }
         residual = std::sqrt(residual);
         
-        std::cout << "Solution " << i+1 << ": [";
-        for (size_t j = 0; j < sol.size(); ++j) {
-            std::cout << "(" << sol[j].real() << ", " << sol[j].imag() << ")";
-            if (j < sol.size() - 1) {
-                std::cout << ", ";
-            }
-        }
-        std::cout << "]"; 
-        std::cout << " | Residual: " << residual;
-        std::cout << " | Converged: " << (pathResult.return_code == PathTrackerCode::SUCCESS ? "Yes" : "No") << std::endl;
-        
-        // Count valid roots (converged and residual < 1e-10)
+        // Count valid roots
         if (pathResult.return_code == PathTrackerCode::SUCCESS && residual < 1e-10) {
             validRoots++;
         }
     }
     
-    std::cout << "\nVerification: " << validRoots << " out of 10 expected roots found with residual < 1e-10" << std::endl;
-    
-    if (validRoots == 10) {
-        std::cout << "\n✅ Level 3 Test with LONG DOUBLE PASSED!" << std::endl;
-        return 0;
-    } else {
-        std::cout << "\n❌ Level 3 Test with LONG DOUBLE FAILED!" << std::endl;
-        return 1;
-    }
+    // We expect 10 roots for this system
+    EXPECT_EQ(validRoots, 10) 
+        << "Found " << validRoots << " out of 10 expected roots with residual < 1e-10";
 }

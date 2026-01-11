@@ -14,17 +14,17 @@ int main() {
     // Simple quadratic system:
     // F1(x1, x2) = x1^2 + x2^2 - 1
     // F2(x1, x2) = x1 + x2 - 1
-    System F;
+    System<double> F;
     
     // Polynomial 1: x1^2 + x2^2 - 1
-    Polynomial f1;
+    Polynomial<double> f1;
     f1.addTerm(1.0, {2, 0});  // x1^2
     f1.addTerm(1.0, {0, 2});  // x2^2
     f1.addTerm(-1.0, {0, 0}); // -1
     F.addPolynomial(f1);
     
     // Polynomial 2: x1 + x2 - 1
-    Polynomial f2;
+    Polynomial<double> f2;
     f2.addTerm(1.0, {1, 0});  // x1
     f2.addTerm(1.0, {0, 1});  // x2
     f2.addTerm(-1.0, {0, 0}); // -1
@@ -34,21 +34,21 @@ int main() {
     // Linear system:
     // G1(x1, x2) = x1 - 1
     // G2(x1, x2) = x2
-    System G;
+    System<double> G;
     
     // Polynomial 1: x1 - 1
-    Polynomial g1;
+    Polynomial<double> g1;
     g1.addTerm(1.0, {1, 0});  // x1
     g1.addTerm(-1.0, {0, 0}); // -1
     G.addPolynomial(g1);
     
     // Polynomial 2: x2
-    Polynomial g2;
+    Polynomial<double> g2;
     g2.addTerm(1.0, {0, 1});  // x2
     G.addPolynomial(g2);
     
     // 3. Create homotopy H(x, t) = (1-t)*G(x) + t*F(x)
-    StraightLineHomotopy homotopy(G, F);
+    StraightLineHomotopy<double> homotopy(G, F);
     
     // 4. Define path tracker options
     PathTrackerOptions options;
@@ -57,7 +57,7 @@ int main() {
     options.min_step_size = 1e-8;
     
     // 5. Create path tracker
-    PathTracker tracker(homotopy, options);
+    PathTracker<double> tracker(homotopy, options);
     
     // 6. Provide initial solution (solution to G(x)=0 at t=1)
     ComplexVector initialSolution = {1.0, 0.0};
@@ -66,7 +66,7 @@ int main() {
     std::cout << "Initial solution (t=1): [1.0, 0.0]" << std::endl;
     
     // 7. Perform path tracking (using predictor-corrector method)
-    PathTrackerResult result = tracker.track(initialSolution);
+    PathTrackerResult<std::complex<double>> result = tracker.track(initialSolution);
     
     // 8. Output results
     std::cout << "\nPath tracking results:" << std::endl;

@@ -1,16 +1,13 @@
 #define _USE_MATH_DEFINES
 #include "Newton.h"
 #include "Polynomial.h"
-
-#include <iostream>
+#include <gtest/gtest.h>
 #include <cmath>
 #include <complex>
 
 using namespace HomotopyContinuation;
 
-int main() {
-    std::cout << "Testing Simple Root Cluster Case with Direct Newton Iteration..." << std::endl;
-    
+TEST(SimpleRootClusterTest, CanCorrectRootsWithNewton) {
     // Create the system: (x-1)^3 - 1e-9 = 0, y - x = 0
     System<double> F;
     size_t n = 2;
@@ -83,27 +80,18 @@ int main() {
     options.maxIterations = 20;
     options.verbose = true;
     
-    std::cout << "\nTesting Newton iteration on target system with expected roots as initial guesses:" << std::endl;
     int successCount = 0;
     
     for (size_t i = 0; i < expectedSolutions.size(); ++i) {
-        std::cout << "\nTesting root " << i+1 << ":" << std::endl;
-        std::cout << "Initial guess: [" << expectedSolutions[i][0] << ", " << expectedSolutions[i][1] << "]" << std::endl;
-        
         auto result = newton.correct(F, expectedSolutions[i], options);
         
-        std::cout << "Converged: " << (result.converged ? "Yes" : "No") << std::endl;
-        std::cout << "Iterations: " << result.iterations << std::endl;
-        std::cout << "Error: " << result.error << std::endl;
-        std::cout << "Residual: " << result.residual << std::endl;
-        std::cout << "Final solution: [" << result.solution[0] << ", " << result.solution[1] << "]" << std::endl;
-        
+        // Check if Newton iteration converged with low error
         if (result.converged && result.error < 1e-10) {
             successCount++;
         }
     }
     
-    std::cout << "\nNewton iteration test: " << successCount << " out of " << expectedSolutions.size() << " expected solutions converged successfully." << std::endl;
-    
-    return 0;
+    // All Newton iterations should succeed
+    EXPECT_EQ(successCount, expectedSolutions.size()) 
+        << "Found " << successCount << " out of " << expectedSolutions.size() << " successful Newton iterations";
 }

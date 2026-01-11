@@ -154,7 +154,6 @@ Result<Complex<T>> solve(const System<T>& system) {
     
     // Convert SolverResult to Result
     Result<Complex<T>> result;
-    result.solutions.reserve(solverResult.solutions.size());
     
     for (const auto& sol : solverResult.solutions) {
         result.addSolution(sol);

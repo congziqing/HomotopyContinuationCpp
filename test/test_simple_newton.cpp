@@ -1,14 +1,12 @@
 #define _USE_MATH_DEFINES
 #include "Newton.h"
 #include "Homotopy.h"
-#include <iostream>
+#include <gtest/gtest.h>
 #include <cmath>
 
 using namespace HomotopyContinuation;
 
-int main() {
-    std::cout << "Testing Simple Newton Iteration for Root Cluster Case..." << std::endl;
-    
+TEST(SimpleNewtonTest, CanCorrectToRootCluster) {
     // Create the target system: (x-1)^3 - 1e-9 = 0, y - x = 0
     System<double> F;
     size_t n = 2;
@@ -74,9 +72,6 @@ int main() {
         {expected_root3, expected_root3}
     };
     
-    // Test Newton iteration for each expected root with initial guesses close to the roots
-    std::cout << "\nTesting Newton iteration for each expected root..." << std::endl;
-    
     // Create Newton cache
     NewtonCache<double> cache(F);
     
@@ -90,5 +85,28 @@ int main() {
             initial_guess[j] = expected[j] + ComplexDouble(1e-6, 1e-6);
         }
         
-        std::cout << "\nTesting root " << i+1 << ":" << std::endl;
-        std::cout << "  Initial guess: [(
+        // Run Newton iteration
+        ComplexVectorDouble result;
+        int iterations = 0;
+        double error = 0.0;
+        bool converged = Newton<>::correct(F, initial_guess, result, iterations, error, cache);
+        
+        // Check if the result is close to the expected solution
+        if (converged) {
+            bool close_to_expected = true;
+            for (size_t j = 0; j < n; ++j) {
+                if (std::norm(result[j] - expected[j]) > 1e-10) {
+                    close_to_expected = false;
+                    break;
+                }
+            }
+            if (close_to_expected) {
+                successful++;
+            }
+        }
+    }
+    
+    // All Newton iterations should succeed
+    EXPECT_EQ(successful, expectedSolutions.size()) 
+        << "Found " << successful << " out of " << expectedSolutions.size() << " successful Newton iterations";
+}

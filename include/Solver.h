@@ -1,7 +1,11 @@
-#pragma once
-
 #define _USE_MATH_DEFINES
 #include <cmath>
+#pragma once
+
+// Fix M_PI definition if it's not already defined
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
 #include "PathTracker.h"
 #include "Polynomial.h"
 #include "PathResult.h"

@@ -152,6 +152,125 @@ SolverOptions options;
 options.pathTrackerOptions.extended_precision = true; // Enable extended precision support
 ```
 
+## Template Usage
+
+The library uses a template-based design to support different precision types. The main template parameter is `T`, which can be:
+
+- `double`: Standard double precision (64-bit)
+- `long double`: Extended precision (128-bit on most systems)
+
+### Basic Template Usage
+
+```cpp
+// Create a system with double precision
+System<double> F;
+Polynomial<double> f1;
+f1.addTerm(1.0, {2, 0});  // x1^2
+F.addPolynomial(f1);
+
+// Create a solver with double precision
+Solver<double> solver;
+SolverResult<double> result = solver.solve(F);
+```
+
+### Using Long Double Precision
+
+```cpp
+// Create a system with long double precision
+System<long double> F;
+Polynomial<long double> f1;
+f1.addTerm(1.0L, {2, 0});  // x1^2 with long double coefficient
+F.addPolynomial(f1);
+
+// Create a solver with long double precision
+Solver<long double> solver;
+SolverResult<long double> result = solver.solve(F);
+```
+
+## Parameter Tuning
+
+The library provides several parameter sets and options to tune the path tracking behavior for different problem types.
+
+### Predefined Parameter Sets
+
+- **DEFAULT_TRACKER_PARAMETERS**: Balanced parameters for general use
+- **FAST_TRACKER_PARAMETERS**: More aggressive parameters for faster tracking
+- **CONSERVATIVE_TRACKER_PARAMETERS**: More conservative parameters for challenging systems
+
+### Custom Parameter Configuration
+
+```cpp
+// Create custom parameters
+PathTrackerParameters custom_params;
+custom_params.beta_tau = 0.5;        // Trust region size multiplier
+custom_params.beta_omega_p = 3.0;     // Omega multiplier
+custom_params.beta_a = 1.0;           // Step size adjustment
+custom_params.min_newton_iters = 2;   // Minimum Newton iterations
+
+// Apply to solver options
+SolverOptions options;
+options.pathTrackerOptions.parameters = custom_params;
+options.pathTrackerOptions.max_step_size = 0.05;  // Smaller step size for complex cases
+options.pathTrackerOptions.min_step_size = 1e-50;  // Very small minimum step size
+options.pathTrackerOptions.max_steps = 200000;     // More steps for difficult systems
+```
+
+### Parameter Tuning Tips
+
+1. **For simple systems**: Use FAST_TRACKER_PARAMETERS with larger step sizes
+2. **For complex/clustered roots**: Use CONSERVATIVE_TRACKER_PARAMETERS with smaller step sizes
+3. **For Mignotte-like systems**: Set very small min_step_size (1e-60) and use more iterations
+4. **For ill-conditioned systems**: Increase max_steps and use extended_precision = true
+5. **For large systems**: Adjust beta_tau and beta_omega_p based on system size
+
+### Step Size Considerations
+
+- **max_step_size**: Controls the maximum step size allowed
+- **max_initial_step_size**: Controls the initial step size at t=1
+- **min_step_size**: Controls the minimum step size before termination
+- **min_rel_step_size**: Controls the minimum relative step size
+
+### Newton Iteration Parameters
+
+The Newton iteration used in the corrector step can be tuned by modifying:
+- **atol**: Absolute tolerance for convergence
+- **rtol**: Relative tolerance for convergence  
+- **maxIters**: Maximum number of Newton iterations
+- **contractionFactor**: Required contraction factor for convergence
+
+### Extended Precision Usage
+
+The library can automatically upgrade to higher precision when needed:
+
+```cpp
+SolverOptions options;
+options.pathTrackerOptions.extended_precision = true; // Enable AMP
+```
+
+AMP will upgrade precision when:
+- Residual stagnates
+- Condition number becomes too large
+- Step size becomes too small
+- Multiple consecutive failures occur
+
+## Troubleshooting
+
+### Common Issues
+
+1. **Path tracking fails with TERMINATED_MAX_STEPS**: Increase max_steps or use more conservative parameters
+2. **Path tracking fails with TERMINATED_STEP_SIZE_TOO_SMALL**: Decrease min_step_size or use extended_precision
+3. **Poor accuracy**: Increase min_step_size or use more conservative parameters
+4. **Slow performance**: Use FAST_TRACKER_PARAMETERS with larger step sizes
+5. **Memory issues**: Reduce max_steps or use double precision instead of long double
+
+### Debugging Tips
+
+- Enable verbose output to see detailed tracking information
+- Check the return code and path results for more information
+- Try different parameter sets for challenging systems
+- Use extended_precision for difficult cases
+- Adjust step size limits based on system complexity
+
 ## Technical Details
 
 ### Homotopy Continuation Method
